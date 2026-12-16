@@ -25,7 +25,7 @@ var QTP_CONFIG = {
     AU:   { language: "en", banner: { image: "", link: "", alt: "", from: "", to: "" } },
     NZ:   { language: "en", banner: { image: "", link: "", alt: "", from: "", to: "" } },
     US:   { language: "en", banner: { image: "", link: "", alt: "", from: "", to: "" } },
-    SCAN: { language: "en", banner: { image: "", link: "", alt: "", from: "", to: "" } },
+    SCAN: { language: "en", banner: { image: "https://qtp.aws.aphix.software/sites/admin/plugins/elfinder/files/qtp/Signatures/FI%20QTP%20Signature%20Christmas%202026.jpg", link: "", alt: "Quality Tractor Parts - Christmas 2026", from: "2026-12-16", to: "2027-01-06" } },
     ROW:  { language: "en", banner: { image: "", link: "", alt: "", from: "", to: "" } },
     DE:   { language: "de", banner: { image: "", link: "", alt: "", from: "", to: "" } },
     FR:   { language: "fr", banner: { image: "", link: "", alt: "", from: "", to: "" } },
@@ -38,7 +38,7 @@ var QTP_CONFIG = {
       labels: { email: "Email:", ext: "Ext.:", tel: "Tel:", mob: "Mob:" },
       website: "https://www.qtponline.com/",
       websiteText: "qtponline.com",
-      banner: { image: "", link: "", alt: "", from: "", to: "" },
+      banner: { image: "https://qtp.aws.aphix.software/sites/admin/plugins/elfinder/files/qtp/Signatures/EN%20QTP%20Signature%20Christmas%202026.jpg", link: "", alt: "Quality Tractor Parts - Christmas 2026", from: "2026-12-16", to: "2027-01-06" },
       disclaimer: "This email and any attachments are for authorised use by the intended recipient(s) only. It may contain proprietary material, confidential information and/or be subject to legal privilege. It should not be copied, disclosed to, retained or used by any other party. If you are not an intended recipient then please promptly delete this email and any attachments and all copies, and inform the sender. Thank you.<br>Original equipment manufacturer names and part numbers are quoted for reference purposes only and are not intended to infer that our replacement parts are used as original equipment. Please consider the environment before printing this email."
     },
     de: {
@@ -46,7 +46,7 @@ var QTP_CONFIG = {
       labels: { email: "E-Mail:", ext: "Durchwahl:", tel: "Tel.:", mob: "Mobil:" },
       website: "https://www.qtponline.de/",
       websiteText: "qtponline.de",
-      banner: { image: "", link: "", alt: "", from: "", to: "" },
+      banner: { image: "https://qtp.aws.aphix.software/sites/admin/plugins/elfinder/files/qtp/Signatures/DE%20QTP%20Signature%20Christmas%202026.jpg", link: "", alt: "Quality Tractor Parts - Christmas 2026", from: "2026-12-16", to: "2027-01-06" },
       disclaimer: "Diese E-Mail und alle Anhänge sind ausschließlich für den/die vorgesehenen Empfänger bestimmt. Sie kann geschütztes Material, vertrauliche Informationen und/oder rechtlich privilegierte Inhalte enthalten. Sie darf von Dritten weder kopiert, weitergegeben, aufbewahrt noch verwendet werden. Wenn Sie nicht der vorgesehene Empfänger sind, löschen Sie bitte diese E-Mail samt Anhängen und allen Kopien umgehend und benachrichtigen Sie den Absender. Vielen Dank.<br>Namen von Erstausrüstern (OEM) und deren Teilenummern dienen ausschließlich zu Referenzzwecken und bedeuten nicht, dass unsere Ersatzteile als Erstausrüstung verwendet werden. Bitte denken Sie an die Umwelt, bevor Sie diese E-Mail ausdrucken."
     },
     fr: {
@@ -54,7 +54,7 @@ var QTP_CONFIG = {
       labels: { email: "E-mail :", ext: "Poste :", tel: "Tél. :", mob: "Mobile :" },
       website: "https://www.qtponline.fr/",
       websiteText: "qtponline.fr",
-      banner: { image: "", link: "", alt: "", from: "", to: "" },
+      banner: { image: "https://qtp.aws.aphix.software/sites/admin/plugins/elfinder/files/qtp/Signatures/FR%20QTP%20Signature%20Christmas%202026.jpg", link: "", alt: "Quality Tractor Parts - Christmas 2026", from: "2026-12-16", to: "2027-01-06" },
       disclaimer: "Cet e-mail et ses pièces jointes sont destinés exclusivement au(x) destinataire(s) prévu(s). Il peut contenir des éléments protégés, des informations confidentielles et/ou couvertes par le secret professionnel. Il ne doit pas être copié, divulgué, conservé ou utilisé par un tiers. Si vous n'êtes pas le destinataire prévu, veuillez supprimer immédiatement cet e-mail, ses pièces jointes et toutes leurs copies, et en informer l'expéditeur. Merci.<br>Les noms des fabricants d'origine (OEM) et leurs références sont cités uniquement à titre indicatif et ne signifient pas que nos pièces de rechange sont utilisées en première monte. Merci de penser à l'environnement avant d'imprimer cet e-mail."
     },
     es: {
@@ -62,7 +62,7 @@ var QTP_CONFIG = {
       labels: { email: "Correo:", ext: "Ext.:", tel: "Tel.:", mob: "Móvil:" },
       website: "https://www.qtponline.es/",
       websiteText: "qtponline.es",
-      banner: { image: "", link: "", alt: "", from: "", to: "" },
+      banner: { image: "https://qtp.aws.aphix.software/sites/admin/plugins/elfinder/files/qtp/Signatures/ES%20QTP%20Signature%20Christmas%202026.jpg", link: "", alt: "Quality Tractor Parts - Christmas 2026", from: "2026-12-16", to: "2027-01-06" },
       disclaimer: "Este correo electrónico y sus archivos adjuntos están destinados exclusivamente a su(s) destinatario(s) autorizado(s). Puede contener material protegido, información confidencial y/o sujeta a secreto profesional. No debe ser copiado, divulgado, conservado ni utilizado por terceros. Si usted no es el destinatario previsto, elimine inmediatamente este correo, sus archivos adjuntos y todas sus copias, e informe al remitente. Gracias.<br>Los nombres de los fabricantes de equipos originales (OEM) y sus referencias se indican únicamente a título orientativo y no implican que nuestras piezas de repuesto se utilicen como equipo original. Por favor, piense en el medio ambiente antes de imprimir este correo."
     }
   }

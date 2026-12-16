@@ -146,6 +146,14 @@ function getRegionCode(g) {
   return ""; // no region: plain English signature, never a banner
 }
 
+function isActive(x) {
+  if (!x) return false;
+  var today = new Date().toISOString().slice(0, 10);
+  if (x.from && today < x.from) return false;
+  if (x.to && today > x.to) return false;
+  return true;
+}
+
 function bannerIsActive(b) {
   if (!b || !safeUrl(b.image)) return false;
   var today = new Date().toISOString().slice(0, 10);
@@ -182,7 +190,9 @@ function resolveStyle(regionCode) {
     website: safeUrl(lang.website) || DEFAULT_LANGUAGE.website,
     websiteText: lang.websiteText || DEFAULT_LANGUAGE.websiteText,
     disclaimer: lang.disclaimer || DEFAULT_LANGUAGE.disclaimer, // trusted HTML from config.js
-    banner: banner
+    banner: banner,
+    // Notice text is for everyone (with or without a region)
+    notice: (lang.notice && clean(lang.notice.text) && isActive(lang.notice)) ? clean(lang.notice.text) : ""
   };
 }
 
@@ -230,6 +240,16 @@ function buildSignature(p, email, s) {
       "</td>";
   }
 
+  var noticeHtml = "";
+  if (s.notice) {
+    var color = /^#[0-9a-fA-F]{3,6}$/.test(clean(CONFIG.noticeColor)) ? clean(CONFIG.noticeColor) : "#c00000";
+    noticeHtml =
+      '<table cellpadding="0" cellspacing="0" border="0"><tr>' +
+      '<td style="padding-top:12px; font-family:Segoe UI, Arial, sans-serif; font-size:12pt; font-weight:bold; color:' + color + ';">' +
+      esc(s.notice) +
+      "</td></tr></table>";
+  }
+
   return (
     spacer +
     '<div style="font-family:Segoe UI, Arial, sans-serif; font-size:12pt; color:#333333;">' + esc(s.greeting) + "</div>" +
@@ -245,6 +265,7 @@ function buildSignature(p, email, s) {
     "</td>" +
     bannerCell +
     "</tr></table>" +
+    noticeHtml +
     '<table cellpadding="0" cellspacing="0" border="0"><tr><td style="height:16px; line-height:20px; font-size:1px;">&nbsp;</td></tr></table>' +
     '<table cellpadding="0" cellspacing="0" border="0"><tr>' +
     '<td style="font-size:9pt; color:#888888; font-family:Aptos, Arial, sans-serif; border-top:1px solid #e0e0e0; padding-top:8px; line-height:1.15;">' +

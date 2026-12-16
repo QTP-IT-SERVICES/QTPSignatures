@@ -6,6 +6,7 @@
  *   2. Reads ONLY that user's own profile from Entra ID via Microsoft Graph (User.Read),
  *      including their region code (an on-premises extension attribute synced from AD).
  *   3. Builds the QTP signature in that region's language, with its banner.
+ *      No region = plain English signature with no banner.
  *   4. Turns off the user's own Outlook signature and stamps X-QTP-Signature.
  *
  * Nothing about staff is stored in this file. If anything fails, the add-in does
@@ -141,8 +142,8 @@ function getRegionCode(g) {
   var code = clean(attrs[attrName]).toUpperCase();
   var regions = CONFIG.regions || {};
   if (code && regions[code]) return code;
-  if (code) log("unknown region code '" + code + "', using default");
-  return clean(CONFIG.defaultRegion).toUpperCase() || "UK";
+  if (code) log("unknown region code '" + code + "', using plain English signature");
+  return ""; // no region: plain English signature, never a banner
 }
 
 function bannerIsActive(b) {
@@ -156,17 +157,20 @@ function bannerIsActive(b) {
 function resolveStyle(regionCode) {
   var regions = CONFIG.regions || {};
   var languages = CONFIG.languages || {};
-  var region = regions[regionCode] || {};
+  var region = (regionCode && regions[regionCode]) || {};
   var langCode = clean(region.language) || "en";
   var lang = languages[langCode] || languages.en || DEFAULT_LANGUAGE;
 
   var labels = lang.labels || DEFAULT_LANGUAGE.labels;
   var banner = null;
-  if (bannerIsActive(region.banner)) banner = region.banner;
-  else if (bannerIsActive(lang.banner)) banner = lang.banner;
+  if (regionCode) {
+    // Only people with a region get promotional banners
+    if (bannerIsActive(region.banner)) banner = region.banner;
+    else if (bannerIsActive(lang.banner)) banner = lang.banner;
+  }
 
   return {
-    region: regionCode,
+    region: regionCode || "none",
     language: langCode,
     greeting: lang.greeting || DEFAULT_LANGUAGE.greeting,
     labels: {

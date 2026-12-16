@@ -4,9 +4,10 @@
  * Set debug to true only when troubleshooting (shows a status bar in emails).
  *
  * REGIONS: each user's region code comes from extensionAttribute1 in AD
- * (UK, IE, NI, AU, NZ, US, SCAN = Nordic, ROW = rest of world, DE, FR, ES). Blank or unknown = defaultRegion.
+ * (UK, IE, NI, AU, NZ, US, SCAN = Nordic, ROW = rest of world, DE, FR, ES).
+ * Blank or unknown = plain English signature with NO banner, whatever is set below.
  * A region picks a language, and can have its own banner. If a region has no
- * banner, the language's banner is used. Leave a banner image "" for none.
+ * banner, the language's banner is used (people with a region only). Leave a banner image "" for none.
  * Banner dates are optional (YYYY-MM-DD): the banner only shows between them.
  * =========================================================================== */
 var QTP_CONFIG = {
@@ -16,7 +17,6 @@ var QTP_CONFIG = {
   debug: true,
 
   regionAttribute: "extensionAttribute1",
-  defaultRegion: "UK",
 
   regions: {
     UK:   { language: "en", banner: { image: "", link: "", alt: "", from: "", to: "" } },

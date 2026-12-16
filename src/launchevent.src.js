@@ -3,14 +3,15 @@
  *
  * On new emails, replies and forwards:
  *   1. Signs in silently as the current Outlook user (nested app authentication).
- *   2. Reads ONLY that user's own profile from Entra ID via Microsoft Graph (User.Read).
- *   3. Builds the QTP signature from those fields and inserts it under the cursor.
+ *   2. Reads ONLY that user's own profile from Entra ID via Microsoft Graph (User.Read),
+ *      including their region code (an on-premises extension attribute synced from AD).
+ *   3. Builds the QTP signature in that region's language, with its banner.
  *   4. Turns off the user's own Outlook signature and stamps X-QTP-Signature.
  *
  * Nothing about staff is stored in this file. If anything fails, the add-in does
  * nothing and the Exchange transport rule adds the signature as before.
  *
- * Settings (Client ID, Tenant ID, logo, debug) are in build/config.js.
+ * Settings (IDs, logo, regions, languages, banners, debug) are in build/config.js.
  * GitHub Actions builds this file plus Microsoft MSAL into launchevent.js.
  */
 
@@ -23,7 +24,19 @@ var DEBUG = !!CONFIG.debug;
 var ALLOWED_DOMAIN = "@qtponline.com";
 var SIGNATURE_HEADER = "X-QTP-Signature";
 var GRAPH_URL =
-  "https://graph.microsoft.com/v1.0/me?$select=givenName,surname,displayName,jobTitle,businessPhones,mobilePhone,faxNumber,mail";
+  "https://graph.microsoft.com/v1.0/me?$select=givenName,surname,displayName,jobTitle,businessPhones,mobilePhone,faxNumber,mail,onPremisesExtensionAttributes";
+
+// Fallback wording if config.js has no language section
+var DEFAULT_LANGUAGE = {
+  greeting: "Best Regards,",
+  labels: { email: "Email:", ext: "Ext.:", tel: "Tel:", mob: "Mob:" },
+  website: "https://www.qtponline.com/",
+  websiteText: "qtponline.com",
+  banner: null,
+  disclaimer:
+    "This email and any attachments are for authorised use by the intended recipient(s) only. It may contain proprietary material, confidential information and/or be subject to legal privilege. It should not be copied, disclosed to, retained or used by any other party. If you are not an intended recipient then please promptly delete this email and any attachments and all copies, and inform the sender. Thank you.<br>" +
+    "Original equipment manufacturer names and part numbers are quoted for reference purposes only and are not intended to infer that our replacement parts are used as original equipment. Please consider the environment before printing this email."
+};
 
 // ---------------------------------------------------------------------------
 // Logging (only when debug is on)
@@ -94,7 +107,7 @@ async function getProfile(email) {
 }
 
 // ---------------------------------------------------------------------------
-// Signature template (same design as the transport rule)
+// Helpers
 // ---------------------------------------------------------------------------
 function esc(value) {
   return String(value || "")
@@ -113,7 +126,66 @@ function row(content, style) {
   return '<tr><td style="font-size:12pt;' + (style || "") + '">' + content + "</td></tr>";
 }
 
-function buildSignature(p, email) {
+// Only allow http(s) links and images from config
+function safeUrl(url) {
+  var u = clean(url);
+  return /^https?:\/\//i.test(u) ? u : "";
+}
+
+// ---------------------------------------------------------------------------
+// Region and language
+// ---------------------------------------------------------------------------
+function getRegionCode(g) {
+  var attrName = CONFIG.regionAttribute || "extensionAttribute1";
+  var attrs = g.onPremisesExtensionAttributes || {};
+  var code = clean(attrs[attrName]).toUpperCase();
+  var regions = CONFIG.regions || {};
+  if (code && regions[code]) return code;
+  if (code) log("unknown region code '" + code + "', using default");
+  return clean(CONFIG.defaultRegion).toUpperCase() || "UK";
+}
+
+function bannerIsActive(b) {
+  if (!b || !safeUrl(b.image)) return false;
+  var today = new Date().toISOString().slice(0, 10);
+  if (b.from && today < b.from) return false;
+  if (b.to && today > b.to) return false;
+  return true;
+}
+
+function resolveStyle(regionCode) {
+  var regions = CONFIG.regions || {};
+  var languages = CONFIG.languages || {};
+  var region = regions[regionCode] || {};
+  var langCode = clean(region.language) || "en";
+  var lang = languages[langCode] || languages.en || DEFAULT_LANGUAGE;
+
+  var labels = lang.labels || DEFAULT_LANGUAGE.labels;
+  var banner = null;
+  if (bannerIsActive(region.banner)) banner = region.banner;
+  else if (bannerIsActive(lang.banner)) banner = lang.banner;
+
+  return {
+    region: regionCode,
+    language: langCode,
+    greeting: lang.greeting || DEFAULT_LANGUAGE.greeting,
+    labels: {
+      email: labels.email || "Email:",
+      ext: labels.ext || "Ext.:",
+      tel: labels.tel || "Tel:",
+      mob: labels.mob || "Mob:"
+    },
+    website: safeUrl(lang.website) || DEFAULT_LANGUAGE.website,
+    websiteText: lang.websiteText || DEFAULT_LANGUAGE.websiteText,
+    disclaimer: lang.disclaimer || DEFAULT_LANGUAGE.disclaimer, // trusted HTML from config.js
+    banner: banner
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Signature template (same design as the transport rule)
+// ---------------------------------------------------------------------------
+function buildSignature(p, email, s) {
   var spacer =
     '<table cellpadding="0" cellspacing="0" border="0"><tr><td style="height:20px; line-height:20px; font-size:1px;">&nbsp;</td></tr></table>';
   var rows = "";
@@ -126,27 +198,41 @@ function buildSignature(p, email) {
     " color:#555555;"
   );
   rows += row(
-    '<strong>Email:</strong> <a href="mailto:' + esc(email) + '" style="color:#333333; text-decoration:none;">' +
-      esc(email) + "</a>"
+    "<strong>" + esc(s.labels.email) + '</strong> <a href="mailto:' + esc(email) +
+      '" style="color:#333333; text-decoration:none;">' + esc(email) + "</a>"
   );
 
   var phoneParts = [];
-  if (p.ext) phoneParts.push("<strong>Ext.:</strong> " + esc(p.ext));
-  if (p.phone) phoneParts.push("<strong>Tel:</strong> " + esc(p.phone));
+  if (p.ext) phoneParts.push("<strong>" + esc(s.labels.ext) + "</strong> " + esc(p.ext));
+  if (p.phone) phoneParts.push("<strong>" + esc(s.labels.tel) + "</strong> " + esc(p.phone));
   if (phoneParts.length) rows += row(phoneParts.join(" | "));
-  if (p.mobile) rows += row("<strong>Mob:</strong> " + esc(p.mobile));
+  if (p.mobile) rows += row("<strong>" + esc(s.labels.mob) + "</strong> " + esc(p.mobile));
 
   rows += row(
-    '<a href="https://www.qtponline.com/" style="color:#1f3f95; text-decoration:none; font-weight:bold;">qtponline.com</a>'
+    '<a href="' + esc(s.website) + '" style="color:#1f3f95; text-decoration:none; font-weight:bold;">' +
+      esc(s.websiteText) + "</a>"
   );
+
+  var bannerHtml = "";
+  if (s.banner) {
+    var img =
+      '<img src="' + esc(safeUrl(s.banner.image)) + '" alt="' + esc(s.banner.alt || "Quality Tractor Parts") +
+      '" width="600" style="display:block; border:0; max-width:600px; width:100%; height:auto;">';
+    var link = safeUrl(s.banner.link) || s.website;
+    bannerHtml =
+      '<table cellpadding="0" cellspacing="0" border="0"><tr><td style="height:14px; line-height:14px; font-size:1px;">&nbsp;</td></tr></table>' +
+      '<table cellpadding="0" cellspacing="0" border="0"><tr><td>' +
+      '<a href="' + esc(link) + '">' + img + "</a>" +
+      "</td></tr></table>";
+  }
 
   return (
     spacer +
-    '<div style="font-family:Segoe UI, Arial, sans-serif; font-size:12pt; color:#333333;">Best Regards,</div>' +
+    '<div style="font-family:Segoe UI, Arial, sans-serif; font-size:12pt; color:#333333;">' + esc(s.greeting) + "</div>" +
     spacer +
     '<table cellpadding="0" cellspacing="0" border="0" style="font-family:Segoe UI, Arial, sans-serif; font-size:13px; color:#333333;"><tr>' +
     '<td style="padding-right:18px; vertical-align:middle;">' +
-    '<a href="https://www.qtponline.com/"><img src="' + esc(CONFIG.logoUrl) +
+    '<a href="' + esc(s.website) + '"><img src="' + esc(CONFIG.logoUrl) +
     '" alt="Quality Tractor Parts" width="110" style="display:block; border:0;"></a>' +
     "</td>" +
     '<td style="border-left:3px solid #1f3f95; padding-left:18px; vertical-align:middle;">' +
@@ -154,11 +240,11 @@ function buildSignature(p, email) {
     rows + "</table>" +
     "</td>" +
     "</tr></table>" +
+    bannerHtml +
     '<table cellpadding="0" cellspacing="0" border="0"><tr><td style="height:16px; line-height:20px; font-size:1px;">&nbsp;</td></tr></table>' +
     '<table cellpadding="0" cellspacing="0" border="0"><tr>' +
     '<td style="font-size:9pt; color:#888888; font-family:Aptos, Arial, sans-serif; border-top:1px solid #e0e0e0; padding-top:8px; line-height:1.15;">' +
-    "This email and any attachments are for authorised use by the intended recipient(s) only. It may contain proprietary material, confidential information and/or be subject to legal privilege. It should not be copied, disclosed to, retained or used by any other party. If you are not an intended recipient then please promptly delete this email and any attachments and all copies, and inform the sender. Thank you.<br>" +
-    "Original equipment manufacturer names and part numbers are quoted for reference purposes only and are not intended to infer that our replacement parts are used as original equipment. Please consider the environment before printing this email." +
+    s.disclaimer +
     "</td>" +
     "</tr></table>"
   );
@@ -218,7 +304,10 @@ async function onNewMessageComposeHandler(event) {
       throw new Error("no name in Entra profile");
     }
 
-    var html = buildSignature(person, email);
+    var style = resolveStyle(getRegionCode(g));
+    log("region " + style.region + ", language " + style.language + (style.banner ? ", with banner" : ", no banner"));
+
+    var html = buildSignature(person, email, style);
 
     if (item.disableClientSignatureAsync) {
       await call(function (cb) { item.disableClientSignatureAsync(cb); });
@@ -238,7 +327,7 @@ async function onNewMessageComposeHandler(event) {
       log("signature failed", r.error);
       note(item, "signature failed - " + (r.error && r.error.message));
     } else {
-      note(item, "signature added for " + email);
+      note(item, "signature added for " + email + " (region " + style.region + ", " + style.language + ")");
     }
   } catch (e) {
     // Any failure: add nothing. The transport rule will add the signature instead.

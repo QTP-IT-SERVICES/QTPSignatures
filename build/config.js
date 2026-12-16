@@ -4,7 +4,7 @@
  * Set debug to true only when troubleshooting (shows a status bar in emails).
  *
  * REGIONS: each user's region code comes from extensionAttribute1 in AD
- * (e.g. UK, IE, AU, NZ, US, SCAN, DE, FR, ES). Blank or unknown = defaultRegion.
+ * (UK, IE, NI, AU, NZ, US, SCAN = Nordic, ROW = rest of world, DE, FR, ES). Blank or unknown = defaultRegion.
  * A region picks a language, and can have its own banner. If a region has no
  * banner, the language's banner is used. Leave a banner image "" for none.
  * Banner dates are optional (YYYY-MM-DD): the banner only shows between them.
@@ -21,10 +21,12 @@ var QTP_CONFIG = {
   regions: {
     UK:   { language: "en", banner: { image: "", link: "", alt: "", from: "", to: "" } },
     IE:   { language: "en", banner: { image: "", link: "", alt: "", from: "", to: "" } },
+    NI:   { language: "en", banner: { image: "", link: "", alt: "", from: "", to: "" } },
     AU:   { language: "en", banner: { image: "", link: "", alt: "", from: "", to: "" } },
     NZ:   { language: "en", banner: { image: "", link: "", alt: "", from: "", to: "" } },
     US:   { language: "en", banner: { image: "", link: "", alt: "", from: "", to: "" } },
     SCAN: { language: "en", banner: { image: "", link: "", alt: "", from: "", to: "" } },
+    ROW:  { language: "en", banner: { image: "", link: "", alt: "", from: "", to: "" } },
     DE:   { language: "de", banner: { image: "", link: "", alt: "", from: "", to: "" } },
     FR:   { language: "fr", banner: { image: "", link: "", alt: "", from: "", to: "" } },
     ES:   { language: "es", banner: { image: "", link: "", alt: "", from: "", to: "" } }

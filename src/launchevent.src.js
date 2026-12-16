@@ -217,17 +217,17 @@ function buildSignature(p, email, s) {
       esc(s.websiteText) + "</a>"
   );
 
-  var bannerHtml = "";
+  // Banner sits to the right of the contact details, vertically centred
+  var bannerCell = "";
   if (s.banner) {
     var img =
       '<img src="' + esc(safeUrl(s.banner.image)) + '" alt="' + esc(s.banner.alt || "Quality Tractor Parts") +
-      '" width="600" style="display:block; border:0; max-width:600px; width:100%; height:auto;">';
+      '" width="480" style="display:block; border:0; width:480px; max-width:480px; height:auto;">';
     var link = safeUrl(s.banner.link) || s.website;
-    bannerHtml =
-      '<table cellpadding="0" cellspacing="0" border="0"><tr><td style="height:14px; line-height:14px; font-size:1px;">&nbsp;</td></tr></table>' +
-      '<table cellpadding="0" cellspacing="0" border="0"><tr><td>' +
+    bannerCell =
+      '<td style="padding-left:24px; vertical-align:middle;">' +
       '<a href="' + esc(link) + '">' + img + "</a>" +
-      "</td></tr></table>";
+      "</td>";
   }
 
   return (
@@ -243,8 +243,8 @@ function buildSignature(p, email, s) {
     '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt;">' +
     rows + "</table>" +
     "</td>" +
+    bannerCell +
     "</tr></table>" +
-    bannerHtml +
     '<table cellpadding="0" cellspacing="0" border="0"><tr><td style="height:16px; line-height:20px; font-size:1px;">&nbsp;</td></tr></table>' +
     '<table cellpadding="0" cellspacing="0" border="0"><tr>' +
     '<td style="font-size:9pt; color:#888888; font-family:Aptos, Arial, sans-serif; border-top:1px solid #e0e0e0; padding-top:8px; line-height:1.15;">' +

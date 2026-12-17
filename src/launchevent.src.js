@@ -185,7 +185,8 @@ function resolveStyle(regionCode) {
       email: labels.email || "Email:",
       ext: labels.ext || "Ext.:",
       tel: labels.tel || "Tel:",
-      mob: labels.mob || "Mob:"
+      mob: labels.mob || "Mob:",
+      whatsapp: labels.whatsapp || "WhatsApp:"
     },
     website: safeUrl(lang.website) || DEFAULT_LANGUAGE.website,
     websiteText: lang.websiteText || DEFAULT_LANGUAGE.websiteText,
@@ -234,6 +235,14 @@ function buildSignature(p, email, s) {
   if (p.phone) phoneParts.push("<strong>" + esc(s.labels.tel) + "</strong> " + esc(p.phone));
   if (phoneParts.length) rows += row(phoneParts.join(" | "));
   if (p.mobile) rows += row("<strong>" + esc(s.labels.mob) + "</strong> " + esc(p.mobile));
+  if (p.whatsapp) {
+    var waDigits = p.whatsapp.replace(/[^0-9]/g, "");
+    var waText = esc(p.whatsapp);
+    if (waDigits.length >= 8) {
+      waText = '<a href="https://wa.me/' + waDigits + '" style="color:#333333; text-decoration:none;">' + waText + "</a>";
+    }
+    rows += row("<strong>" + esc(s.labels.whatsapp) + "</strong> " + waText);
+  }
 
   rows += row(
     '<a href="' + esc(s.website) + '" style="color:#1f3f95; text-decoration:none; font-weight:bold;">' +
@@ -343,7 +352,9 @@ async function onNewMessageComposeHandler(event) {
       title: clean(g.jobTitle),
       ext: clean(g.faxNumber),
       phone: clean((g.businessPhones || [])[0]),
-      mobile: clean(g.mobilePhone)
+      mobile: clean(g.mobilePhone),
+      // WhatsApp number from an AD extension attribute (blank = not shown)
+      whatsapp: clean((g.onPremisesExtensionAttributes || {})[CONFIG.whatsappAttribute || "extensionAttribute2"])
     };
 
     if (!person.firstName && !person.lastName) {

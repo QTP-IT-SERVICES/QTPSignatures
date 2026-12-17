@@ -27,6 +27,7 @@ var QTP_CONFIG = {
   debug: true,
 
   regionAttribute: "extensionAttribute1",
+  whatsappAttribute: "extensionAttribute2",  // WhatsApp number; blank in AD = no WhatsApp line
   noticeColor: "#c00000",
 
   users: {
@@ -52,7 +53,7 @@ var QTP_CONFIG = {
   languages: {
     en: {
       greeting: "Best Regards,",
-      labels: { email: "Email:", ext: "Ext.:", tel: "Tel:", mob: "Mob:" },
+      labels: { email: "Email:", ext: "Ext.:", tel: "Tel:", mob: "Mob:", whatsapp: "WhatsApp:" },
       website: "https://www.qtponline.com/",
       websiteText: "qtponline.com",
       seasonal: { text: "Wishing you a *Peaceful Christmas* and a *Prosperous New Year*", from: "2026-12-16", to: "2027-01-08" },
@@ -62,7 +63,7 @@ var QTP_CONFIG = {
     },
     de: {
       greeting: "Mit freundlichen Grüßen,",
-      labels: { email: "E-Mail:", ext: "Durchwahl:", tel: "Tel.:", mob: "Mobil:" },
+      labels: { email: "E-Mail:", ext: "Durchwahl:", tel: "Tel.:", mob: "Mobil:", whatsapp: "WhatsApp:" },
       website: "https://www.qtponline.de/",
       websiteText: "qtponline.de",
       seasonal: { text: "Wir wünschen Ihnen *frohe Weihnachten* und ein *erfolgreiches neues Jahr*", from: "2026-12-16", to: "2027-01-08" },
@@ -72,7 +73,7 @@ var QTP_CONFIG = {
     },
     fr: {
       greeting: "Cordialement,",
-      labels: { email: "E-mail :", ext: "Poste :", tel: "Ligne Directe :", mob: "Mobile :" },
+      labels: { email: "E-mail :", ext: "Poste :", tel: "Ligne Directe :", mob: "Mobile :", whatsapp: "WhatsApp :" },
       surnameUpper: true,
       website: "https://www.qtponline.fr/",
       websiteText: "qtponline.fr",
@@ -83,7 +84,7 @@ var QTP_CONFIG = {
     },
     es: {
       greeting: "Saludos cordiales,",
-      labels: { email: "Correo:", ext: "Ext.:", tel: "Tel.:", mob: "Móvil:" },
+      labels: { email: "Correo:", ext: "Ext.:", tel: "Tel.:", mob: "Móvil:", whatsapp: "WhatsApp:" },
       website: "https://www.qtponline.es/",
       websiteText: "qtponline.es",
       seasonal: { text: "Le deseamos una *Feliz Navidad* y un *próspero Año Nuevo*", from: "2026-12-16", to: "2027-01-08" },

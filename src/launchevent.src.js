@@ -366,6 +366,13 @@ async function applySignature(event, languageOverride) {
     var g = await getProfile(email);
     log("profile loaded", g);
 
+    // No job title in AD = service / shared account: add nothing
+    if (!clean(g.jobTitle)) {
+      note(item, "skipped for " + email + " (no job title in AD)");
+      event.completed();
+      return;
+    }
+
     var person = {
       firstName: clean(g.givenName),
       lastName: clean(g.surname),

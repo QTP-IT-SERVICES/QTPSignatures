@@ -16,6 +16,9 @@
  *
  * SEASONAL: a greeting line (e.g. Christmas wishes) shown to EVERYONE above the
  * notice, in their language, in seasonalColor. Put *stars* around words to make them bold.
+ *
+ * USERS: settings for one person, by their email address in lower case.
+ * extraEmail adds a second email line (e.g. a shared mailbox) under their own.
  * =========================================================================== */
 var QTP_CONFIG = {
   clientId: "a00cd247-1787-4d02-8e04-cf6c78b4b97b",
@@ -25,6 +28,11 @@ var QTP_CONFIG = {
 
   regionAttribute: "extensionAttribute1",
   noticeColor: "#c00000",
+
+  users: {
+    "lindsey.lacey@qtponline.com": { extraEmail: "worldwide@qtponline.com" }
+  },
+
   seasonalColor: "#2b3990",
 
   regions: {
@@ -64,7 +72,8 @@ var QTP_CONFIG = {
     },
     fr: {
       greeting: "Cordialement,",
-      labels: { email: "E-mail :", ext: "Poste :", tel: "Tél. :", mob: "Mobile :" },
+      labels: { email: "E-mail :", ext: "Poste :", tel: "Ligne Directe :", mob: "Mobile :" },
+      surnameUpper: true,
       website: "https://www.qtponline.fr/",
       websiteText: "qtponline.fr",
       seasonal: { text: "Nous vous souhaitons un *joyeux Noël* et une *bonne et heureuse année*", from: "2026-12-16", to: "2027-01-08" },

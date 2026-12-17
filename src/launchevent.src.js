@@ -191,6 +191,8 @@ function resolveStyle(regionCode) {
     websiteText: lang.websiteText || DEFAULT_LANGUAGE.websiteText,
     disclaimer: lang.disclaimer || DEFAULT_LANGUAGE.disclaimer, // trusted HTML from config.js
     banner: banner,
+    // French style: surname in capitals (set surnameUpper: true on the language)
+    surnameUpper: lang.surnameUpper === true,
     // Notice text is for everyone (with or without a region)
     notice: (lang.notice && clean(lang.notice.text) && isActive(lang.notice)) ? clean(lang.notice.text) : "",
     // Seasonal greeting is also for everyone
@@ -206,7 +208,8 @@ function buildSignature(p, email, s) {
     '<table cellpadding="0" cellspacing="0" border="0"><tr><td style="height:20px; line-height:20px; font-size:1px;">&nbsp;</td></tr></table>';
   var rows = "";
 
-  rows += row(esc(p.firstName) + " " + esc(p.lastName), " font-weight:bold; color:#1f3f95;");
+  var lastName = s.surnameUpper ? p.lastName.toUpperCase() : p.lastName;
+  rows += row(esc(p.firstName) + " " + esc(lastName), " font-weight:bold; color:#1f3f95;");
   if (p.title) rows += row(esc(p.title), " font-weight:bold; color:#f4a11a;");
   rows += row("Quality Tractor Parts", " color:#1f3f95; font-weight:bold;");
   rows += row(
@@ -217,6 +220,14 @@ function buildSignature(p, email, s) {
     "<strong>" + esc(s.labels.email) + '</strong> <a href="mailto:' + esc(email) +
       '" style="color:#333333; text-decoration:none;">' + esc(email) + "</a>"
   );
+  // Extra shared mailbox for this person (users section in config.js)
+  var extraEmail = clean(s.extraEmail).toLowerCase();
+  if (/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(extraEmail)) {
+    rows += row(
+      "<strong>" + esc(s.labels.email) + '</strong> <a href="mailto:' + esc(extraEmail) +
+        '" style="color:#333333; text-decoration:none;">' + esc(extraEmail) + "</a>"
+    );
+  }
 
   var phoneParts = [];
   if (p.ext) phoneParts.push("<strong>" + esc(s.labels.ext) + "</strong> " + esc(p.ext));
@@ -345,6 +356,8 @@ async function onNewMessageComposeHandler(event) {
     }
 
     var style = resolveStyle(getRegionCode(g));
+    var userSettings = (CONFIG.users && CONFIG.users[email]) || {};
+    style.extraEmail = userSettings.extraEmail || "";
     log("region " + style.region + ", language " + style.language + (style.banner ? ", with banner" : ", no banner"));
 
     var html = buildSignature(person, email, style);

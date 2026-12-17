@@ -5,7 +5,7 @@
            xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
            xsi:type="MailApp">
   <Id>7c3e9a52-4b1f-4d8e-9a6c-2f5b8e1d3a47</Id>
-  <Version>1.0.1.0</Version>
+  <Version>1.0.2.0</Version>
   <ProviderName>Quality Tractor Parts</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="QTP Email Signature"/>
@@ -59,6 +59,52 @@
               </LaunchEvents>
               <SourceLocation resid="WebViewRuntime.Url"/>
             </ExtensionPoint>
+            <!-- Ribbon menu when writing an email: switch the signature language -->
+            <ExtensionPoint xsi:type="MessageComposeCommandSurface">
+              <OfficeTab id="TabDefault">
+                <Group id="QTP.SignatureGroup">
+                  <Label resid="Group.Label"/>
+                  <Control xsi:type="Menu" id="QTP.SignatureMenu">
+                    <Label resid="Menu.Label"/>
+                    <Supertip>
+                      <Title resid="Menu.Label"/>
+                      <Description resid="Menu.Tip"/>
+                    </Supertip>
+                    <Icon>
+                      <bt:Image size="16" resid="Icon.16x16"/>
+                      <bt:Image size="32" resid="Icon.32x32"/>
+                      <bt:Image size="80" resid="Icon.80x80"/>
+                    </Icon>
+                    <Items>
+                      <Item id="QTP.SigEnglish">
+                        <Label resid="En.Label"/>
+                        <Supertip><Title resid="En.Label"/><Description resid="En.Tip"/></Supertip>
+                        <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                        <Action xsi:type="ExecuteFunction"><FunctionName>qtpSignatureEnglish</FunctionName></Action>
+                      </Item>
+                      <Item id="QTP.SigGerman">
+                        <Label resid="De.Label"/>
+                        <Supertip><Title resid="De.Label"/><Description resid="De.Tip"/></Supertip>
+                        <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                        <Action xsi:type="ExecuteFunction"><FunctionName>qtpSignatureGerman</FunctionName></Action>
+                      </Item>
+                      <Item id="QTP.SigFrench">
+                        <Label resid="Fr.Label"/>
+                        <Supertip><Title resid="Fr.Label"/><Description resid="Fr.Tip"/></Supertip>
+                        <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                        <Action xsi:type="ExecuteFunction"><FunctionName>qtpSignatureFrench</FunctionName></Action>
+                      </Item>
+                      <Item id="QTP.SigSpanish">
+                        <Label resid="Es.Label"/>
+                        <Supertip><Title resid="Es.Label"/><Description resid="Es.Tip"/></Supertip>
+                        <Icon><bt:Image size="16" resid="Icon.16x16"/><bt:Image size="32" resid="Icon.32x32"/><bt:Image size="80" resid="Icon.80x80"/></Icon>
+                        <Action xsi:type="ExecuteFunction"><FunctionName>qtpSignatureSpanish</FunctionName></Action>
+                      </Item>
+                    </Items>
+                  </Control>
+                </Group>
+              </OfficeTab>
+            </ExtensionPoint>
           </DesktopFormFactor>
           <MobileFormFactor>
             <FunctionFile resid="Commands.Url"/>
@@ -80,3 +126,24 @@
         <bt:Urls>
           <bt:Url id="Commands.Url" DefaultValue="https://qtp-it-services.github.io/QTPSignatures/commands.html"/>
           <bt:Url id="WebViewRuntime.Url" DefaultValue="https://qtp-it-services.github.io/QTPSignatures/commands.html"/>
+          <bt:Url id="JSRuntime.Url" DefaultValue="https://qtp-it-services.github.io/QTPSignatures/launchevent.js"/>
+        </bt:Urls>
+        <bt:ShortStrings>
+          <bt:String id="Group.Label" DefaultValue="QTP"/>
+          <bt:String id="Menu.Label" DefaultValue="QTP Signature"/>
+          <bt:String id="En.Label" DefaultValue="English"/>
+          <bt:String id="De.Label" DefaultValue="Deutsch"/>
+          <bt:String id="Fr.Label" DefaultValue="Français"/>
+          <bt:String id="Es.Label" DefaultValue="Español"/>
+        </bt:ShortStrings>
+        <bt:LongStrings>
+          <bt:String id="Menu.Tip" DefaultValue="Switch the QTP signature on this email to another language."/>
+          <bt:String id="En.Tip" DefaultValue="Use the English QTP signature on this email."/>
+          <bt:String id="De.Tip" DefaultValue="Die deutsche QTP-Signatur für diese E-Mail verwenden."/>
+          <bt:String id="Fr.Tip" DefaultValue="Utiliser la signature QTP en français pour cet e-mail."/>
+          <bt:String id="Es.Tip" DefaultValue="Usar la firma QTP en español en este correo."/>
+        </bt:LongStrings>
+      </Resources>
+    </VersionOverrides>
+  </VersionOverrides>
+</OfficeApp>

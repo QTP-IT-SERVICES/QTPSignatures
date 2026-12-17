@@ -48,8 +48,8 @@ function log(text, extra) {
   else console.log("QTP Signature: " + text);
 }
 
-function note(item, text) {
-  if (!DEBUG || !item) return;
+function note(item, text, always) {
+  if ((!DEBUG && !always) || !item) return;
   try {
     item.notificationMessages.replaceAsync("qtpDebug", {
       type: Office.MailboxEnums.ItemNotificationMessageType.InformationalMessage,
@@ -162,11 +162,13 @@ function bannerIsActive(b) {
   return true;
 }
 
-function resolveStyle(regionCode) {
+function resolveStyle(regionCode, languageOverride) {
   var regions = CONFIG.regions || {};
   var languages = CONFIG.languages || {};
   var region = (regionCode && regions[regionCode]) || {};
   var langCode = clean(region.language) || "en";
+  // Ribbon button: the user picked a language for this email
+  if (languageOverride && languages[languageOverride]) langCode = languageOverride;
   var lang = languages[langCode] || languages.en || DEFAULT_LANGUAGE;
 
   var labels = lang.labels || DEFAULT_LANGUAGE.labels;
@@ -327,7 +329,17 @@ function call(fn) {
 // Event handler - new message, reply, reply all, forward
 // ---------------------------------------------------------------------------
 async function onNewMessageComposeHandler(event) {
-  log("handler called");
+  await applySignature(event, "");
+}
+
+// Ribbon menu "QTP Signature": switch the signature on this email to another language
+async function qtpSignatureEnglish(event) { await applySignature(event, "en"); }
+async function qtpSignatureGerman(event) { await applySignature(event, "de"); }
+async function qtpSignatureFrench(event) { await applySignature(event, "fr"); }
+async function qtpSignatureSpanish(event) { await applySignature(event, "es"); }
+
+async function applySignature(event, languageOverride) {
+  log("handler called" + (languageOverride ? " (language " + languageOverride + ")" : ""));
   var item;
   try {
     var mailbox = Office.context.mailbox;
@@ -366,7 +378,7 @@ async function onNewMessageComposeHandler(event) {
       throw new Error("no name in Entra profile");
     }
 
-    var style = resolveStyle(getRegionCode(g));
+    var style = resolveStyle(getRegionCode(g), languageOverride);
     var userSettings = (CONFIG.users && CONFIG.users[email]) || {};
     style.extraEmail = userSettings.extraEmail || "";
     log("region " + style.region + ", language " + style.language + (style.banner ? ", with banner" : ", no banner"));
@@ -396,7 +408,8 @@ async function onNewMessageComposeHandler(event) {
   } catch (e) {
     // Any failure: add nothing. The transport rule will add the signature instead.
     log("error", e);
-    note(item, "error - " + (e && e.message));
+    // A ribbon button click always shows errors, so the user knows it didn't switch
+    note(item, "error - " + (e && e.message), !!languageOverride);
   }
   event.completed();
 }
@@ -407,6 +420,10 @@ async function onNewMessageComposeHandler(event) {
 function registerHandler(source) {
   try {
     Office.actions.associate("onNewMessageComposeHandler", onNewMessageComposeHandler);
+    Office.actions.associate("qtpSignatureEnglish", qtpSignatureEnglish);
+    Office.actions.associate("qtpSignatureGerman", qtpSignatureGerman);
+    Office.actions.associate("qtpSignatureFrench", qtpSignatureFrench);
+    Office.actions.associate("qtpSignatureSpanish", qtpSignatureSpanish);
     log("handler registered (" + source + ")");
   } catch (e) {
     log("could not register handler", e);

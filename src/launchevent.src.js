@@ -355,6 +355,14 @@ async function applySignature(event, languageOverride) {
       return;
     }
 
+    // People who keep their own signature (users section in config.js: skip: true)
+    var skipSettings = (CONFIG.users && CONFIG.users[email]) || {};
+    if (skipSettings.skip === true) {
+      note(item, "skipped for " + email + " (keeps own signature)");
+      event.completed();
+      return;
+    }
+
     var g = await getProfile(email);
     log("profile loaded", g);
 

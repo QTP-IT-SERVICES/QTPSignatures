@@ -192,7 +192,9 @@ function resolveStyle(regionCode) {
     disclaimer: lang.disclaimer || DEFAULT_LANGUAGE.disclaimer, // trusted HTML from config.js
     banner: banner,
     // Notice text is for everyone (with or without a region)
-    notice: (lang.notice && clean(lang.notice.text) && isActive(lang.notice)) ? clean(lang.notice.text) : ""
+    notice: (lang.notice && clean(lang.notice.text) && isActive(lang.notice)) ? clean(lang.notice.text) : "",
+    // Seasonal greeting is also for everyone
+    seasonal: (lang.seasonal && clean(lang.seasonal.text) && isActive(lang.seasonal)) ? clean(lang.seasonal.text) : ""
   };
 }
 
@@ -240,6 +242,18 @@ function buildSignature(p, email, s) {
       "</td>";
   }
 
+  // Seasonal greeting: *text in stars* is shown in bold
+  var seasonalHtml = "";
+  if (s.seasonal) {
+    var sColor = /^#[0-9a-fA-F]{3,6}$/.test(clean(CONFIG.seasonalColor)) ? clean(CONFIG.seasonalColor) : "#2b3990";
+    var sText = esc(s.seasonal).replace(/\*([^*]+)\*/g, '<strong style="font-weight:800;">$1</strong>');
+    seasonalHtml =
+      '<table cellpadding="0" cellspacing="0" border="0"><tr>' +
+      '<td style="padding-top:14px; font-family:Segoe UI, Arial, sans-serif; font-size:15pt; font-style:italic; font-weight:600; color:' + sColor + ';">' +
+      sText +
+      "</td></tr></table>";
+  }
+
   var noticeHtml = "";
   if (s.notice) {
     var color = /^#[0-9a-fA-F]{3,6}$/.test(clean(CONFIG.noticeColor)) ? clean(CONFIG.noticeColor) : "#c00000";
@@ -265,6 +279,7 @@ function buildSignature(p, email, s) {
     "</td>" +
     bannerCell +
     "</tr></table>" +
+    seasonalHtml +
     noticeHtml +
     '<table cellpadding="0" cellspacing="0" border="0"><tr><td style="height:16px; line-height:20px; font-size:1px;">&nbsp;</td></tr></table>' +
     '<table cellpadding="0" cellspacing="0" border="0"><tr>' +

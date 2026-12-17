@@ -33,7 +33,8 @@ var QTP_CONFIG = {
 
   users: {
     "lindsey.lacey@qtponline.com": { extraEmail: "worldwide@qtponline.com" },
-    "allen.buckley@qtponline.com": { skip: true }
+    "allen.buckley@qtponline.com": { skip: true },
+    "sharon.buckley@qtponline.com": { skip: true }
   },
 
   seasonalColor: "#2b3990",

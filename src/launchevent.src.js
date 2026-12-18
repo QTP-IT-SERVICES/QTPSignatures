@@ -398,7 +398,10 @@ async function applySignature(event, languageOverride) {
     style.extraEmail = userSettings.extraEmail || "";
     log("region " + style.region + ", language " + style.language + (style.banner ? ", with banner" : ", no banner"));
 
-    var html = buildSignature(person, email, style);
+    // users section in config.js can show a different address (e.g. a shared mailbox)
+    var shownEmail = clean(userSettings.showEmail).toLowerCase();
+    if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(shownEmail)) shownEmail = email;
+    var html = buildSignature(person, shownEmail, style);
 
     if (item.disableClientSignatureAsync) {
       await call(function (cb) { item.disableClientSignatureAsync(cb); });

@@ -20,6 +20,7 @@
  * USERS: settings for one person, by their email address in lower case.
  * extraEmail adds a second email line (e.g. a shared mailbox) under their own.
  * skip: true means the add-in does nothing for them, so they keep their own signature.
+ * showEmail shows that address in their signature instead of their own (e.g. hr@qtponline.com).
  * =========================================================================== */
 var QTP_CONFIG = {
   clientId: "a00cd247-1787-4d02-8e04-cf6c78b4b97b",
@@ -34,7 +35,8 @@ var QTP_CONFIG = {
   users: {
     "lindsey.lacey@qtponline.com": { extraEmail: "worldwide@qtponline.com" },
     "allen.buckley@qtponline.com": { skip: true },
-    "sharon.buckley@qtponline.com": { skip: true }
+    "sharon.buckley@qtponline.com": { skip: true },
+    "martina.kutalkova@qtponline.com": { showEmail: "hr@qtponline.com" }
   },
 
   seasonalColor: "#2b3990",

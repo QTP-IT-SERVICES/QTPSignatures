@@ -268,7 +268,7 @@ function buildSignature(p, email, s) {
   var seasonalHtml = "";
   if (s.seasonal) {
     var sColor = /^#[0-9a-fA-F]{3,6}$/.test(clean(CONFIG.seasonalColor)) ? clean(CONFIG.seasonalColor) : "#2b3990";
-    var sText = esc(s.seasonal).replace(/\*([^*]+)\*/g, '<strong style="font-weight:800;">$1</strong>');
+    var sText = esc(s.seasonal).replace(/\*([^*]+)\*/g, '<strong style="font-weight:800;">$1</strong>').replace(/\n/g, "<br>");
     seasonalHtml =
       '<table cellpadding="0" cellspacing="0" border="0"><tr>' +
       '<td style="padding-top:14px; font-family:Segoe UI, Arial, sans-serif; font-size:15pt; font-style:italic; font-weight:600; color:' + sColor + ';">' +
@@ -282,7 +282,7 @@ function buildSignature(p, email, s) {
     noticeHtml =
       '<table cellpadding="0" cellspacing="0" border="0"><tr>' +
       '<td style="padding-top:12px; font-family:Segoe UI, Arial, sans-serif; font-size:12pt; font-weight:bold; color:' + color + ';">' +
-      esc(s.notice) +
+      esc(s.notice).replace(/\n/g, "<br>") +
       "</td></tr></table>";
   }
 

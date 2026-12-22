@@ -271,7 +271,7 @@ function buildSignature(p, email, s) {
     var sText = esc(s.seasonal).replace(/\*([^*]+)\*/g, '<strong style="font-weight:800;">$1</strong>').replace(/\n/g, "<br>");
     seasonalHtml =
       '<table cellpadding="0" cellspacing="0" border="0"><tr>' +
-      '<td style="padding-top:14px; font-family:Segoe UI, Arial, sans-serif; font-size:15pt; font-style:italic; font-weight:600; color:' + sColor + ';">' +
+      '<td style="padding-top:14px; font-family:Segoe UI, Arial, sans-serif; font-size:12pt; font-style:italic; font-weight:normal; color:' + sColor + ';">' +
       sText +
       "</td></tr></table>";
   }
